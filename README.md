@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/36567702/README.md)
 # Monitor de inflación y dólar — Uruguay
 
 Simulador interactivo que proyecta la inflación de Uruguay para los próximos 12 meses según la trayectoria del tipo de cambio que elija el usuario. Separa la inflación que trae el dólar de la que no.
