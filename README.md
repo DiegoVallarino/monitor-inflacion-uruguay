@@ -2,7 +2,7 @@
 
 Simulador interactivo que proyecta la inflación de Uruguay para los próximos 12 meses según la trayectoria del tipo de cambio que elija el usuario. Separa la inflación que trae el dólar de la que no.
 
-**Ver la página:** `https://TU-USUARIO.github.io/NOMBRE-DEL-REPOSITORIO/`
+**Ver la página:** https://diegovallarino.github.io/monitor-inflacion-uruguay
 
 ## Qué hace
 
