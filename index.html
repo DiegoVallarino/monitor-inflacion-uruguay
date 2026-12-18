@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitor de inflación y dólar, Uruguay</title>
+<meta name="claude:search" content="Herramienta interactiva para proyectar la inflación mensual y a doce meses de Uruguay según la trayectoria del dólar que elija el usuario. Usa las sensibilidades al tipo de cambio de 79 grupos del IPC, separa la inflación cambiaria de la no cambiaria y permite leer cada dato mensual del IPC. Estilo de hoja técnica, con gráficos de barras, línea con banda meta y tabla de bienes expuestos.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0d1020,#e8ebf5);--mut:light-dark(#5a6078,#9aa2bd);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dcf3,#2a3352);--co:#1240e0;--co2:light-dark(#1240e0,#6f8cff);--fx:light-dark(#e0662b,#ff8a4c);--ex:light-dark(#c0392b,#ff6b5b);--base:light-dark(#9fb0e8,#3d4f8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+.w{max-width:1240px;margin:auto;padding:0 20px}
+.scroll{overflow-x:auto}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--co2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--co);color:#fff;padding:26px 0 22px}
+.top h1{font-size:clamp(28px,4.4vw,46px);max-width:900px}
+.top p{margin:10px 0 0;max-width:800px;color:#dfe6ff}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.kp div{background:var(--zone);padding:14px 20px}
+.kp b{display:block;font:600 28px/1.1 "Space Grotesk",sans-serif}
+.kp span{font-size:13px;color:var(--mut)}
+</style>
+<header class="top"><div class="w">
+<h1>Si el dólar se mueve, ¿cuánta inflación trae? Simulador para los próximos 12 meses</h1>
+<p>Elegí una trayectoria del dólar y la herramienta separa la inflación que viene del tipo de cambio de la que no. Las sensibilidades salen del paper <i>Exchange Rates and the Comovement of Consumer Prices</i> (Economic Modelling, 2027), estimadas con 79 grupos del IPC entre 2011 y 2026.</p>
+</div></header>
+<div class="kp">
+<div><b>5,04%</b><span>inflación 12 meses a nov-2026 (INE)</span></div>
+<div><b>0,09 pp</b><span>sube el IPC en 3 meses por cada 1% que sube el dólar</span></div>
+<div><b>0,77 pp</b><span>suben los 13 bienes expuestos por cada 1% de dólar</span></div>
+<div><b>6,3%</b><span>suba mensual del dólar a partir de la cual el traspaso se multiplica (1997–2010)</span></div>
+</div>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;padding:26px 20px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.ctl h2,.out h2{font-size:20px;margin-bottom:10px}
+.ctl label{display:block;font-size:14px;color:var(--mut);margin:14px 0 4px}
+.pre{display:flex;flex-wrap:wrap;gap:6px}
+.pre button{border:1px solid var(--line);background:var(--zone);border-radius:6px;padding:8px 10px;min-height:44px;cursor:pointer;font-size:14px}
+.pre button.on{background:var(--co);color:#fff;border-color:var(--co)}
+.fx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.fx div{display:flex;flex-direction:column;font-size:12px;color:var(--mut)}
+input[type=number]{width:100%;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);min-height:44px}
+input[type=range]{width:100%;accent-color:var(--co2);min-height:32px}
+.row{display:flex;gap:10px;align-items:center}
+.tg{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px}
+.tg input{width:22px;height:22px;margin-top:1px;accent-color:var(--co2)}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-bottom:16px}
+.sum div{border-top:3px solid var(--co2);padding-top:6px}
+.sum b{display:block;font:600 26px/1.1 "Space Grotesk",sans-serif}
+.sum span{font-size:13px;color:var(--mut)}
+.chart{width:100%;display:block}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin:6px 0 18px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.verdict{background:var(--zone);border-left:4px solid var(--fx);padding:12px 14px;margin:6px 0 18px;font-size:15px}
+</style>
+<section class="w main">
+<div class="ctl">
+<h2>Escenario del dólar</h2>
+<div class="pre" id="pre"></div>
+<label>Suba mensual del dólar (%), dic-2026 a nov-2027</label>
+<div class="fx" id="fx"></div>
+<label>Subas de los dos meses previos (%), para los rezagos</label>
+<div class="fx"><div>oct-2026<input type="number" id="l2" step="0.1" value="0.5"></div><div>nov-2026<input type="number" id="l1" step="0.1" value="0.5"></div></div>
+<p class="note">Valor aproximado: el dólar acumula cerca de +5,8% en 2026. Reemplazalo con el promedio mensual del BCU.</p>
+<label for="lev">Dólar de partida (pesos)</label>
+<input type="number" id="lev" step="0.01" value="41.00">
+<label for="base">Inflación mensual no cambiaria de base: <b id="bv"></b></label>
+<input type="range" id="base" min="0" max="0.8" step="0.01" value="0.40">
+<p class="note">0,40 ≈ ritmo de 2026 sin el aporte del dólar. Promedio 2011–2026: 0,58.</p>
+<div class="tg"><input type="checkbox" id="sea" checked><label for="sea" style="margin:0;color:inherit">Estacionalidad (2021–2026): enero sube por tarifas y ajustes, diciembre baja</label></div>
+<div class="tg"><input type="checkbox" id="thr" checked><label for="thr" style="margin:0;color:inherit">No linealidad de crisis: por encima de 6,3% mensual cada punto extra traslada 0,22 pp más</label></div>
+</div>
+<div class="out">
+<h2 id="ttl">Inflación proyectada</h2>
+<div class="sum" id="sum"></div>
+<div class="verdict" id="ver"></div>
+<h3 style="font-size:16px">Inflación a 12 meses, con la banda de la meta del BCU (3%–6%)</h3>
+<svg class="chart" id="c1" height="260" role="img" aria-label="Inflación a 12 meses proyectada"></svg>
+<div class="leg"><span><i style="background:var(--mut)"></i>observada</span><span><i style="background:var(--co2)"></i>proyectada</span><span><i style="background:var(--zone);border:1px solid var(--line)"></i>banda indicativa 80%</span></div>
+<h3 style="font-size:16px">Inflación mensual: de dónde viene cada punto</h3>
+<svg class="chart" id="c2" height="250" role="img" aria-label="Descomposición de la inflación mensual"></svg>
+<div class="leg"><span><i style="background:var(--mut)"></i>observada</span><span><i style="background:var(--base)"></i>no cambiaria (base + estación)</span><span><i style="background:var(--fx)"></i>aporte del dólar</span><span><i style="background:var(--ex)"></i>extra por pasar el umbral</span></div>
+</div>
+</section>
+
+<style>
+.band{background:var(--zone);padding:28px 0;border-top:1px solid var(--line)}
+.band h2{font-size:clamp(22px,3vw,30px);margin-bottom:8px}
+.band>.w>p{max-width:780px;margin:0 0 16px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-weight:600;font-size:13px;color:var(--mut)}
+.bar{display:inline-block;height:10px;background:var(--fx);border-radius:2px;vertical-align:middle;margin-right:6px}
+</style>
+<section class="band"><div class="w">
+<h2>Los 13 bienes donde el dólar se nota primero</h2>
+<p>Pesan solo 7% de la canasta, pero concentran casi todo el traspaso. Esta es la suba de precio que el escenario elegido les agrega en los 12 meses, sin contar su inflación propia.</p>
+<div class="scroll"><table id="tb"><thead><tr><th>Grupo del IPC</th><th>Peso</th><th>Sensibilidad 3 meses</th><th>R² del dólar</th><th>Aporte del escenario</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<style>
+.mon{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;padding:28px 20px}
+@media(max-width:900px){.mon{grid-template-columns:minmax(0,1fr)}}
+.mon h2{font-size:clamp(22px,3vw,30px);margin-bottom:8px}
+.mon .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mon .g div{display:flex;flex-direction:column;font-size:13px;color:var(--mut)}
+select{width:100%;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);min-height:44px}
+.dec{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.dec .r{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:14px}
+.dec .t{height:22px;background:var(--zone);border-radius:3px;position:relative;overflow:hidden}
+.dec .t i{position:absolute;top:0;bottom:0;border-radius:3px}
+.dec .r b{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<section class="w mon">
+<div>
+<h2>Leer el dato del mes</h2>
+<p class="note" style="font-size:15px;color:inherit">Cuando el INE publica el IPC, cargá el dato y las subas del dólar. La herramienta separa cuánto fue dólar y cuánto fue presión propia.</p>
+<label class="note" for="mm">Mes del dato</label>
+<select id="mm"></select>
+<div class="g" style="margin-top:8px">
+<div>IPC del mes (%)<input type="number" id="mp" step="0.01" value="0.30"></div>
+<div>Dólar este mes (%)<input type="number" id="m0" step="0.1" value="0.5"></div>
+<div>Dólar mes anterior (%)<input type="number" id="m1" step="0.1" value="0.5"></div>
+<div>Dólar hace 2 meses (%)<input type="number" id="m2" step="0.1" value="0.5"></div>
+</div>
+<p class="note">Valores de ejemplo, con el IPC de noviembre de 2026.</p>
+</div>
+<div>
+<h3 style="font-size:18px;margin-bottom:10px">Descomposición del dato</h3>
+<div class="dec" id="dec"></div>
+<div class="verdict" id="mv" style="margin-top:16px"></div>
+</div>
+</section>
+
+<style>
+.how{border-top:1px solid var(--line);padding:28px 0 40px}
+.how .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
+.how h2{font-size:clamp(22px,3vw,30px);margin-bottom:12px}
+.how h3{font-size:17px;margin:0 0 6px}
+.how p{margin:0 0 12px;font-size:15px}
+.eq{background:var(--zone);padding:10px 12px;border-radius:6px;font-family:"Space Grotesk",sans-serif;font-size:15px;overflow-x:auto;margin-bottom:12px}
+.how a{color:var(--co2)}
+</style>
+<section class="how"><div class="w">
+<h2>Cómo calcula</h2>
+<div class="cols">
+<div>
+<h3>El aporte del dólar</h3>
+<div class="eq">π<sup>dólar</sup><sub>t</sub> = Σ<sub>i</sub> w<sub>i</sub> (β<sub>i0</sub> f<sub>t</sub> + β<sub>i1</sub> f<sub>t−1</sub> + β<sub>i2</sub> f<sub>t−2</sub>)</div>
+<p>Para cada uno de los 79 grupos del IPC se estimó por MCO cuánto sube su precio con la suba del dólar de ese mes y de los dos anteriores (feb-2011 a abr-2026). Se suman con los ponderadores de la canasta base oct-2022, que cubren el 92% del IPC.</p>
+<h3>El umbral de crisis</h3>
+<div class="eq">extra<sub>t</sub> = 0,22 × max(f<sub>t</sub> − 6,3 ; 0)</div>
+<p>Estimado con la regresión con umbral de Hansen sobre 1997–2010 (sup-F = 70,7; p = 0,001). En 2011–2026 no hubo devaluaciones tan grandes, por eso es opcional.</p>
+</div>
+<div>
+<h3>La inflación no cambiaria</h3>
+<div class="eq">π<sub>t</sub> = base + estación<sub>mes</sub> + π<sup>dólar</sup><sub>t</sub> + extra<sub>t</sub></div>
+<p>La base es un supuesto del usuario. La estacionalidad es el promedio por mes calendario de la inflación sin el dólar en 2021–2026. La inflación a 12 meses se encadena desde el 5,04% de noviembre de 2026, retirando cada mes el dato de un año antes.</p>
+<h3>La banda</h3>
+<p>Supone shocks mensuales independientes con desvío de 0,36 pp (residuos 2021–2026). Es indicativa: no recoge cambios de tarifas ni shocks de petróleo.</p>
+</div>
+<div>
+<h3>Qué no es</h3>
+<p>No es un pronóstico del dólar ni de la inflación: es una proyección condicional al escenario. Mide asociaciones promedio, no el traspaso estructural, y supone que los próximos meses se parecen a 2011–2026.</p>
+<h3>Fuentes</h3>
+<p>IPC y ponderadores: INE (base oct-2022). Tipo de cambio: BCU e INE. IPC 2026: comunicados mensuales del INE. Método: Vallarino, <i>Exchange Rates and the Comovement of Consumer Prices</i>, Economic Modelling (2027); datos de replicación en Mendeley Data, <a href="https://doi.org/10.17632/ds46tcjtgr.1">doi:10.17632/ds46tcjtgr.1</a>.</p>
+</div>
+</div>
+</div></section>
+<script>
+const CLS=[["0111","Cereales y productos a base de cereales","Ancla estructural",0.05354,[-0.0166,0.0514,0.0256],0.0],["0112","Carne y otros productos derivados","Ancla estructural",0.08679,[0.0054,0.1272,0.0756],0.005],["0113","Pescados y otros mariscos","Ancla estructural",0.00462,[-0.045,0.1101,0.0239],0.0],["0114","Leche, otros productos lácteos y huevos","Núcleo local",0.03527,[0.0068,0.0741,0.0174],0.006],["0115","Aceites y grasas","Núcleo local",0.00647,[0.0237,0.2081,0.0008],0.023],["0116","Frutas y frutos secos","Volátil",0.01344,[-0.0035,-0.0594,0.1243],0.0],["0117","Hortalizas, tubérculos y legumbres","Volátil",0.02542,[0.0133,0.0453,-0.0549],0.0],["0118","Azúcar, productos conservados a base de azúcar y postres","Ancla estructural",0.0116,[-0.0655,0.0214,0.0291],0.036],["0119","Alimentos preparados y otros productos alimenticios","Ancla estructural",0.00863,[-0.0215,0.0912,0.0461],0.0],["0123","Té, yerba mate y otros productos vegetales para infusión","Núcleo local",0.00691,[0.0379,0.0409,0.0863],0.012],["0126","Refrescos","Ancla estructural",0.01354,[0.0334,-0.0182,-0.0054],0.009],["0211","Destilados y licores","Ancla estructural",0.00344,[-0.0401,-0.0471,0.0168],0.01],["0212","Vino","Ancla estructural",0.00834,[-0.0087,0.0629,0.0333],0.002],["0213","Cerveza","Núcleo local",0.00911,[-0.0047,0.0462,0.0544],0.0],["0230","Tabaco","Administrado",0.01856,[0.049,-0.0486,0.0103],0.002],["0312","Prendas de vestir","Ancla estructural",0.01793,[-0.0037,0.0366,0.0354],0.0],["0314","Limpieza, reparación, confección y alquiler de ropa","Ancla estructural",0.00107,[0.035,-0.0076,0.0062],0.007],["0321","Zapatos y otros calzados","Ancla estructural",0.01204,[-0.0092,0.0474,0.0526],0.0],["0411","Alquileres reales pagados por los inquilinos por la residencia principal","Ancla estructural",0.03889,[0.0039,0.0096,0.0045],0.002],["0431","Materiales para el mantenimiento y reparación de la vivienda","Ancla estructural",0.00489,[0.0664,0.0414,0.0021],0.059],["0432","Servicios para el mantenimiento, reparación y seguridad de la vivienda","Núcleo local",0.00557,[-0.0058,-0.0952,0.0695],0.001],["0441","Suministro de agua","Administrado",0.01229,[-0.0691,0.1709,-0.0791],0.001],["0442","Recogida de basuras","Ajuste discreto",0.00289,[0.0774,-0.1033,0.1253],0.009],["0443","Recogida de aguas residuales","Ajuste discreto",0.00184,[-0.0415,0.0341,-0.1049],0.009],["0444","Otros servicios relacionados con la vivienda","Núcleo local",0.01432,[-0.0227,0.0045,-0.0351],0.002],["0451","Electricidad","Ajuste discreto",0.04589,[0.1118,-0.0066,-0.217],0.0],["0452","Gas","Núcleo local",0.00989,[-0.0145,0.2652,-0.1436],0.001],["0454","Combustibles sólidos","Ancla estructural",0.00429,[0.0001,-0.0643,0.0159],0.002],["0511","Mobiliario, enseres domésticos y alfombras sueltas","Expuesto al dólar",0.00817,[0.1892,0.0908,0.0316],0.426],["0521","Textiles para el hogar","Ancla estructural",0.00253,[0.053,0.0297,0.1184],0.026],["0531","Grandes electrodomésticos","Expuesto al dólar",0.00731,[0.7018,0.1467,-0.039],0.742],["0540","Cristalería, vajilla y utensilios domésticos","Ancla estructural",0.00142,[-0.0018,0.0026,0.0352],0.0],["0551","Herramientas y equipos  motorizados","Expuesto al dólar",0.00088,[0.5087,0.1245,0.0068],0.702],["0552","Herramientas no motorizadas y accesorios varios","Ancla estructural",0.00144,[-0.0148,0.0307,0.0615],0.0],["0561","Artículos para el hogar no duraderos","Ancla estructural",0.0123,[-0.0161,0.009,0.0363],0.001],["0562","Servicio doméstico","Ajuste discreto",0.02368,[-0.0203,-0.0006,-0.0371],0.001],["0611","Medicamentos","Ancla estructural",0.01899,[0.0029,0.0176,0.0014],0.003],["0613","Productos de asistencia","Ancla estructural",0.00389,[0.0435,0.0207,0.0251],0.052],["0621","Servicios de atención preventiva","Ajuste discreto",0.00732,[0.0167,-0.0001,-0.0079],0.001],["0622","Servicios dentales para pacientes ambulatorios","Ancla estructural",0.00863,[-0.001,0.0137,0.0327],0.0],["0623","Otros servicios de atención ambulatoria","Ancla estructural",0.0026,[0.0305,-0.0445,0.0043],0.001],["0631","Servicios curativos y de rehabilitación para pacientes hospitalizados","Administrado",0.0003,[0.0014,-0.0294,0.0034],0.0],["1212","Seguro relacionado con la salud","Núcleo local",0.02531,[-0.0329,0.0075,0.0645],0.001],["0711","Automóviles","Expuesto al dólar",0.02747,[0.9604,0.0872,-0.0946],0.896],["0712","Motocicletas","Expuesto al dólar",0.00236,[0.8631,0.2058,-0.029],0.763],["0713","Bicicletas","Expuesto al dólar",0.00107,[0.6864,0.0621,0.0492],0.507],["0721","Repuestos y accesorios para equipo de transporte personal","Expuesto al dólar",0.00254,[0.6156,0.0925,-0.0216],0.769],["0722","Combustibles y lubricantes para equipo de transporte personal","Ajuste discreto",0.04696,[-0.1258,0.0822,0.0241],0.017],["0723","Mantenimiento y reparación de equipo de transporte personal","Ancla estructural",0.00793,[-0.0138,0.0569,-0.0034],0.0],["0724","Otros servicios relacionados con el equipo de transporte personal","Núcleo local",0.01042,[0.1368,-0.0722,0.0034],0.022],["0732","Transporte de pasajeros por carretera","Ajuste discreto",0.02018,[-0.0077,0.0275,-0.0101],0.0],["0733","Transporte de pasajeros por aire","Volátil",0.0074,[0.7367,-0.0105,0.0203],0.04],["0812","Equipo de telefonía móvil","Expuesto al dólar",0.00309,[0.349,-0.0456,0.1011],0.352],["0813","Equipo de procesamiento de información","Expuesto al dólar",0.0022,[0.7706,0.2589,-0.0235],0.652],["0814","Equipos para la recepción, grabación y reproducción de sonido y visión","Expuesto al dólar",0.00273,[0.8885,0.1227,0.0039],0.75],["0832","Servicios de comunicaciones móviles","Administrado",0.01982,[-0.0365,0.0722,-0.0202],0.001],["0921","Juegos, juguetes y pasatiempos","Expuesto al dólar",0.00592,[0.3203,0.0691,0.0297],0.533],["0931","Jardines, plantas y flores","Ancla estructural",0.00125,[-0.0067,0.0991,0.0149],0.001],["0932","Mascotas y productos relacionados","Ancla estructural",0.01044,[-0.0327,0.0505,0.0277],0.003],["0945","Servicios veterinarios y otros para mascotas","Ancla estructural",0.00188,[-0.0269,0.0112,-0.017],0.008],["0946","Servicios recreativos y deportivos","Núcleo local",0.00782,[0.0882,-0.3162,-0.0835],0.0],["0947","Juegos de azar","Administrado",0.01192,[-0.0861,-0.0598,-0.0889],0.005],["0961","Cines, teatros, conciertos","Núcleo local",0.00096,[-0.0043,-0.0286,0.0167],0.001],["0971","Libros","Núcleo local",0.00275,[0.0031,-0.0124,0.0151],0.0],["0972","Periódicos y publicaciones periódicas","Ajuste discreto",0.00104,[0.0802,-0.0466,0.0682],0.018],["0974","Material de papelería y dibujo","Ancla estructural",0.00263,[-0.0249,0.0884,0.0011],0.0],["0980","Paquetes de vacaciones","Expuesto al dólar",0.01316,[0.6766,0.1655,-0.0763],0.209],["1010","Educación de la primera infancia y primaria","Ajuste discreto",0.01634,[0.0898,-0.151,-0.0969],0.001],["1020","Educación secundaria","Ajuste discreto",0.00971,[0.0691,-0.1217,-0.0346],0.001],["1040","Educación terciaria","Ajuste discreto",0.00389,[-0.0039,0.0026,-0.0068],0.001],["1050","Educación no definida por nivel","Núcleo local",0.00756,[0.0372,-0.0907,-0.0004],0.0],["1111","Restaurantes, cafés y similares","Ancla estructural",0.08664,[-0.0089,-0.0195,-0.0001],0.011],["1120","Servicios de alojamiento","Volátil",0.00331,[0.2301,0.1393,0.0122],0.017],["1213","Seguro relacionado con la vivienda","Expuesto al dólar",0.00066,[0.9028,0.0803,0.001],0.732],["1214","Seguro relacionado con el transporte","Ancla estructural",0.01003,[0.066,0.0316,0.0206],0.022],["1312","Otros aparatos, artículos y productos para el cuidado personal","Ancla estructural",0.02909,[-0.0289,0.0268,0.029],0.007],["1313","Salones de peluquería y establecimientos de acicalamiento personal","Ancla estructural",0.01016,[-0.0151,-0.0147,-0.0168],0.008],["1329","Otros efectos personales","Ancla estructural",0.00096,[0.0344,0.0264,0.0902],0.007],["1390","Otros servicios NEP","Ancla estructural",0.00547,[0.0228,0.0243,-0.0329],0.007]];
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','set','oct','nov','dic'];
+const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'];
+const HM=[-0.10,0.92,0.35,0.41,0.54,0.70,0.37,0.07,0.24,0.54,0.59,0.30];
+const H12=[3.65,3.46,3.11,2.94,3.16,3.77,4.25,4.27,4.55,4.68,4.87,5.04];
+const HL=['dic-25','ene-26','feb-26','mar-26','abr-26','may-26','jun-26','jul-26','ago-26','set-26','oct-26','nov-26'];
+const PL=['dic-26','ene-27','feb-27','mar-27','abr-27','may-27','jun-27','jul-27','ago-27','set-27','oct-27','nov-27'];
+const PMON=[11,0,1,2,3,4,5,6,7,8,9,10];
+const SEAS=[0.89,0.38,0.12,0.15,-0.13,-0.16,-0.29,-0.02,-0.05,-0.02,-0.28,-0.60];
+const SD=0.357,TAU=6.25,GAM=0.216;
+const fmt=(x,d=2)=>(Math.round(x*10**d)/10**d).toLocaleString('es-UY',{minimumFractionDigits:d,maximumFractionDigits:d});
+const W=CLS.reduce((a,c)=>a+c[3],0);
+const BW=[0,1,2].map(k=>CLS.reduce((a,c)=>a+c[3]*c[4][k],0)/W);
+const PT=CLS.filter(c=>c[2]==='Expuesto al dólar');
+const WPT=PT.reduce((a,c)=>a+c[3],0);
+const BPT=[0,1,2].map(k=>PT.reduce((a,c)=>a+c[3]*c[4][k],0)/WPT);
+const PRE={'Estable':Array(12).fill(0),'Suba gradual 0,5%/mes':Array(12).fill(0.5),'Apreciación −0,5%/mes':Array(12).fill(-0.5),'Salto de 5% en enero':[0,5,0,0,0,0,0,0,0,0,0,0],'Shock tipo 2002':[0,8,12,6,3,1,0,0,0,0,0,0]};
+let cur='Suba gradual 0,5%/mes';
+$('pre').innerHTML=Object.keys(PRE).map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('');
+$('fx').innerHTML=PL.map((m,i)=>`<div>${m}<input type="number" id="f${i}" step="0.1" value="0"></div>`).join('');
+$('mm').innerHTML=MESL.map((m,i)=>`<option value="${i}"${i===10?' selected':''}>${m}</option>`).join('');
+function setPre(k){cur=k;PRE[k].forEach((v,i)=>$('f'+i).value=v);document.querySelectorAll('#pre button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));calc()}
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
+function svgEl(svg){const w=svg.clientWidth||600,h=+svg.getAttribute('height');svg.setAttribute('viewBox',`0 0 ${w} ${h}`);return[w,h]}
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let R=null;
+function calc(){
+  const f=PL.map((_,i)=>num('f'+i)), lag=[num('l2'),num('l1')], all=[...lag,...f];
+  const base=num('base'),sea=$('sea').checked,thr=$('thr').checked;
+  $('bv').textContent=fmt(base)+'% mensual';
+  const rows=f.map((x,h)=>{const t=h+2,fxc=BW[0]*all[t]+BW[1]*all[t-1]+BW[2]*all[t-2];
+    const ex=thr?GAM*Math.max(x-TAU,0):0,ns=base+(sea?SEAS[PMON[h]]:0);return{ns,fxc,ex,m:ns+fxc+ex}});
+  let p12=H12[11];const y12=rows.map((r,h)=>{p12=((1+p12/100)*(1+r.m/100)/(1+HM[h]/100)-1)*100;return p12});
+  let lev=num('lev');const levs=f.map(x=>lev*=1+x/100);
+  const fxTot=rows.reduce((a,r)=>a+r.fxc+r.ex,0), nExt=f.filter(x=>x>TAU).length;
+  R={f,all,rows,y12,levs,fxTot,nExt};
+  const end=y12[11],mx=Math.max(...y12),imx=y12.indexOf(mx);
+  $('sum').innerHTML=[[fmt(end)+'%','inflación 12 meses a nov-2027'],[fmt(fxTot)+' pp','de esa inflación viene del dólar'],[fmt(mx)+'%','máximo, en '+PL[imx]],['$ '+fmt(levs[11]),'dólar a nov-2027 en este escenario']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  const zone=end<3?'por debajo del rango meta (3%–6%)':end>6?'por encima del rango meta (3%–6%)':'dentro del rango meta (3%–6%)';
+  const sh=end>0?Math.round(100*fxTot/Math.max(end,0.01)):0;
+  $('ver').innerHTML=`Con este escenario la inflación cierra noviembre de 2027 en <b>${fmt(end)}%</b>, ${zone}. El dólar aporta <b>${fmt(fxTot)} pp</b>${end>0.3?` (cerca de ${sh}% del total)`:''}.`+(nExt?` En <b>${nExt}</b> ${nExt>1?'meses':'mes'} la suba del dólar supera el umbral de 6,3%: ahí el traspaso deja de ser chico y se multiplica.`:' Ningún mes supera el umbral de crisis, así que el traspaso se queda en su versión chica.');
+  const tb=PT.map(c=>{const a=f.reduce((s,x,h)=>{const t=h+2;return s+c[4][0]*all[t]+c[4][1]*all[t-1]+c[4][2]*all[t-2]},0);return[c,a]}).sort((a,b)=>b[1]-a[1]);
+  const amax=Math.max(...tb.map(x=>Math.abs(x[1])),0.01);
+  $('tb').tBodies[0].innerHTML=tb.map(([c,a])=>`<tr><td>${c[1]}</td><td>${fmt(100*c[3]/W*0.9236,1)}%</td><td>${fmt(c[4][0]+c[4][1]+c[4][2])}</td><td>${fmt(c[5])}</td><td><span class="bar" style="width:${Math.round(60*Math.abs(a)/amax)}px;${a<0?'background:var(--base)':''}"></span>${a>=0?'+':''}${fmt(a,1)}%</td></tr>`).join('');
+  draw();mon();
+}
+function draw(){
+  if(!R)return;
+  {const s=$('c1'),[w,h]=svgEl(s),L=34,B=24,T=10,n=24;
+   const band=R.y12.map((y,i)=>1.2816*SD*Math.sqrt(i+1));
+   const vals=[...H12,...R.y12.map((y,i)=>y+band[i]),...R.y12.map((y,i)=>y-band[i]),2,7];
+   const lo=Math.floor(Math.min(...vals)),hi=Math.ceil(Math.max(...vals));
+   const X=i=>L+(w-L-34)*i/(n-1),Y=v=>T+(h-T-B)*(hi-v)/(hi-lo);
+   let g=`<rect x="${L}" y="${Y(6)}" width="${w-L-8}" height="${Y(3)-Y(6)}" fill="${css('--zone')}"/><line x1="${L}" x2="${w-8}" y1="${Y(4.5)}" y2="${Y(4.5)}" stroke="${css('--mut')}" stroke-dasharray="4 4"/><text x="${w-10}" y="${Y(4.5)-4}" text-anchor="end" font-size="12" fill="${css('--mut')}">meta 4,5%</text>`;
+   for(let v=lo;v<=hi;v++)g+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${v}%</text>`;
+   const up=R.y12.map((y,i)=>`${X(i+12)},${Y(y+band[i])}`),dn=R.y12.map((y,i)=>`${X(i+12)},${Y(y-band[i])}`).reverse();
+   g+=`<polygon points="${X(11)},${Y(H12[11])} ${up.join(' ')} ${dn.join(' ')}" fill="${css('--co2')}" opacity=".14"/>`;
+   g+=`<polyline fill="none" stroke="${css('--mut')}" stroke-width="2.5" points="${H12.map((y,i)=>X(i)+','+Y(y)).join(' ')}"/>`;
+   g+=`<polyline fill="none" stroke="${css('--co2')}" stroke-width="3" points="${[H12[11],...R.y12].map((y,i)=>X(i+11)+','+Y(y)).join(' ')}"/>`;
+   const lab=[...HL,...PL];const step=w<520?4:2;
+   lab.forEach((t,i)=>{if(i%step===1)g+=`<text x="${X(i)}" y="${h-6}" text-anchor="middle" font-size="11" fill="${css('--mut')}">${t}</text>`});
+   g+=`<circle cx="${X(23)}" cy="${Y(R.y12[11])}" r="4.5" fill="${css('--co2')}"/><text x="${X(23)-8}" y="${Y(R.y12[11])-9}" text-anchor="end" font-size="13" font-weight="600" fill="${css('--co2')}">${fmt(R.y12[11])}%</text>`;
+   s.innerHTML=g}
+  {const s=$('c2'),[w,h]=svgEl(s),L=34,B=24,T=10,n=24;
+   const pos=R.rows.map(r=>[r.ns,r.fxc,r.ex].reduce((a,v)=>a+Math.max(v,0),0)),neg=R.rows.map(r=>[r.ns,r.fxc,r.ex].reduce((a,v)=>a+Math.min(v,0),0));
+   const hi=Math.max(1,...HM,...pos)*1.1,lo=Math.min(-0.2,...HM,...neg)*1.1;
+   const bw=(w-L-8)/n,X=i=>L+bw*i,Y=v=>T+(h-T-B)*(hi-v)/(hi-lo);
+   let g='';const tk=hi-lo>4?1:hi-lo>2?0.5:0.25;
+   for(let v=Math.ceil(lo/tk)*tk;v<=hi;v+=tk)g+=`<line x1="${L}" x2="${w-8}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--line')}" ${Math.abs(v)<1e-9?'stroke-width="1.5"':''}/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="${css('--mut')}">${fmt(v,tk<0.5?2:1)}</text>`;
+   HM.forEach((v,i)=>g+=`<rect x="${X(i)+bw*.18}" width="${bw*.64}" y="${Math.min(Y(v),Y(0))}" height="${Math.abs(Y(v)-Y(0))}" fill="${css('--mut')}" opacity=".7"/>`);
+   const cols=[css('--base'),css('--fx'),css('--ex')];
+   R.rows.forEach((r,i)=>{let p=0,q=0;[r.ns,r.fxc,r.ex].forEach((v,k)=>{if(Math.abs(v)<1e-6)return;let a,b;if(v>0){a=p;b=p+v;p=b}else{a=q;b=q+v;q=b}g+=`<rect x="${X(i+12)+bw*.18}" width="${bw*.64}" y="${Y(Math.max(a,b))}" height="${Math.abs(Y(a)-Y(b))}" fill="${cols[k]}"><title>${PL[i]}: ${['no cambiaria','dólar','umbral'][k]} ${fmt(v)} pp</title></rect>`});
+     g+=`<circle cx="${X(i+12)+bw/2}" cy="${Y(r.m)}" r="2.6" fill="${css('--ink')}"/>`});
+   const lab=[...HL,...PL],step=w<520?4:2;
+   lab.forEach((t,i)=>{if(i%step===1)g+=`<text x="${X(i)+bw/2}" y="${h-6}" text-anchor="middle" font-size="11" fill="${css('--mut')}">${t}</text>`});
+   s.innerHTML=g}
+}
+function mon(){
+  const m=+$('mm').value,p=num('mp'),f0=num('m0'),f1=num('m1'),f2=num('m2'),base=num('base');
+  const fx=BW[0]*f0+BW[1]*f1+BW[2]*f2,ex=$('thr').checked?GAM*Math.max(f0-TAU,0):0,sea=$('sea').checked?SEAS[m]:0;
+  const own=p-fx-ex-sea, ptx=BPT[0]*f0+BPT[1]*f1+BPT[2]*f2;
+  const parts=[['Aporte del dólar',fx,'--fx'],['Extra por umbral',ex,'--ex'],['Efecto estacional de '+MESL[m],sea,'--base'],['Presión no cambiaria implícita',own,'--co2'],['Ritmo de base supuesto',base,'--mut']];
+  const mx=Math.max(...parts.map(x=>Math.abs(x[1])),Math.abs(p),0.05);
+  $('dec').innerHTML=[['IPC observado',p,'--ink'],...parts].map(([t,v,c])=>{const wd=45*Math.abs(v)/mx;return`<div class="r"><span>${t}</span><div class="t"><i style="background:var(${c});left:${v>=0?50:50-wd}%;width:${wd}%"></i><i style="left:50%;width:1px;background:var(--line)"></i></div><b>${v>=0?'+':''}${fmt(v)}</b></div>`}).join('');
+  const gap=own-base;
+  let t=`El dólar explica <b>${fmt(fx+ex)} pp</b> del ${fmt(p)}% del mes. Los 13 bienes expuestos deberían haber subido cerca de <b>${fmt(ptx,1)}%</b> solo por el dólar. `;
+  t+=Math.abs(gap)<0.15?'La presión no cambiaria está en línea con el ritmo de base: no hay señal de presión doméstica nueva.':gap>0?`La presión no cambiaria supera el ritmo de base en <b>${fmt(gap)} pp</b>: hay presión propia que el dólar no explica. Mirá servicios, alimentos y tarifas.`:`La presión no cambiaria queda <b>${fmt(-gap)} pp</b> por debajo del ritmo de base: el mes fue más tranquilo de lo que sugiere su promedio.`;
+  if(Math.abs(fx+ex)>Math.abs(own)&&Math.abs(fx+ex)>0.1)t+=' Si este mes muchos precios suben juntos, buena parte de ese comovimiento es dólar y no contagio entre precios.';
+  $('mv').innerHTML=t;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('#pre button');if(b)setPre(b.dataset.k)});
+document.addEventListener('input',e=>{if(e.target.id&&/^f\d/.test(e.target.id)){cur='';document.querySelectorAll('#pre button').forEach(b=>b.classList.remove('on'))}calc()});
+document.addEventListener('change',calc);
+const ro=new ResizeObserver(draw);ro.observe($('c1'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const h0=window.claude?.hot;
+const start=d=>{if(d&&d.f){d.f.forEach((v,i)=>$('f'+i).value=v);['l1','l2','lev','base','mp','m0','m1','m2','mm'].forEach(k=>{if(d[k]!=null)$(k).value=d[k]});$('sea').checked=d.sea!==false;$('thr').checked=d.thr!==false;cur=d.cur||'';document.querySelectorAll('#pre button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur));calc()}else setPre(cur)};
+h0?.snapshot?.(()=>{const o={f:PL.map((_,i)=>$('f'+i).value),sea:$('sea').checked,thr:$('thr').checked,cur};['l1','l2','lev','base','mp','m0','m1','m2','mm'].forEach(k=>o[k]=$(k).value);return o});
+h0?.ready?h0.ready(start):start(h0?.data);
+}
+</script>
+</body>
+</html>
